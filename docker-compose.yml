@@ -1,0 +1,25 @@
+services:
+  horde-agent:
+      hostname: ${HOSTNAME}
+      build:
+        dockerfile: Dockerfile
+        context: .
+        args:
+          HORDE_SERVER: ${HORDE_SERVER}
+
+      restart: 'always'
+      volumes:
+        - ./Data:/Horde/Data
+        - ./share:/Horde/.local/share
+      ports:
+        # Horde agent listens on port 7000
+        - 7000:7000
+        # UnrealBuildAccelerator spwaned by horde agent will listen on 
+        # ports 7001-7010
+        - 7001-7010:7001-7010
+        
+      environment:
+        - XDG_DATA_HOME=/Horde/.local/share
+        - HORDE_SERVER=${HORDE_SERVER}
+
+        #dotnet HordeAgent.dll SetServer -Default -Name=Default -Url=http://horde.projects.land:13340

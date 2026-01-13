@@ -1,0 +1,22 @@
+#!/bin/sh -e
+# Wrapper script for Wine providing a hook point to modify incoming command-line arguments
+# Mostly called by remote execution tasks running UnrealBuildAccelerator (UBA)
+
+export WINEDEBUG=-all
+export WINEARCH=win64
+export WINEPREFIX=/Horde/wine-data
+
+# Point UE_HORDE_SHARED_DIR to C:\ which exists inside Wine and is mounted under WINEPREFIX.
+export UE_HORDE_SHARED_DIR='C:\Uba'
+
+# Note: In your original script you had "$${UE_HORDE_TERMINATION_SIGNAL_FILE}".
+# In normal shell scripting this should be "${UE_HORDE_TERMINATION_SIGNAL_FILE}" (single $).
+if [ -n "${UE_HORDE_TERMINATION_SIGNAL_FILE}" ]; then
+  # Rewrite Linux path to a Windows path under Z:\ (Z: maps to / in Wine)
+  UE_HORDE_TERMINATION_SIGNAL_FILE="Z:$(printf '%s' "${UE_HORDE_TERMINATION_SIGNAL_FILE}" | sed 's#/#\\#g')"
+  export UE_HORDE_TERMINATION_SIGNAL_FILE
+fi
+
+echo "WINE_WRAP - $*"
+
+exec /usr/bin/wine "$@"
